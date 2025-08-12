@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>부동산/재테크 투자 MBTI 테스트</title>
+<style>
+  :root{
+    --bg:#0b1020;
+    --card:#131a2b;
+    --ink:#eaf1ff;
+    --sub:#9fb0d9;
+    --accent:#5aa9ff;
+    --accent2:#9bffb7;
+    --bad:#ff8aa1;
+    --good:#9bffb7;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Noto Sans KR, Helvetica, Arial, Apple Color Emoji, Segoe UI Emoji;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #23325a 0%, rgba(35,50,90,0) 60%),
+      radial-gradient(1000px 500px at 120% 20%, #173357 0%, rgba(23,51,87,0) 70%),
+      var(--bg);
+  }
+  .wrap{
+    max-width: 760px;
+    margin: 32px auto 56px;
+    padding: 16px;
+  }
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    backdrop-filter: blur(4px);
+  }
+  .pad{ padding: 20px; }
+  h1{
+    font-size: clamp(22px, 3.2vw, 32px);
+    margin: 0 0 12px;
+    line-height: 1.2;
+  }
+  .sub{ color: var(--sub); font-size: 14px; }
+  .q{
+    font-size: clamp(18px, 2.6vw, 22px);
+    margin: 0 0 18px;
+  }
+  .row{ display:flex; gap:12px; }
+  .btn{
+    flex:1;
+    border:1px solid rgba(255,255,255,0.12);
+    background:#0f1526;
+    color:var(--ink);
+    padding:14px 16px;
+    font-size:16px;
+    border-radius:12px;
+    cursor:pointer;
+    transition: transform .05s ease, border-color .2s ease, background .2s ease;
+  }
+  .btn:hover{ transform: translateY(-1px); border-color: rgba(255,255,255,0.25); }
+  .btn.primary{ background: linear-gradient(180deg, #1967ff, #0e52d8); border-color: rgba(255,255,255,0.2); }
+  .btn.ghost{ background:transparent; }
+  .progress{
+    height:10px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden; margin-top:14px;
+  }
+  .bar{ height:100%; width:0%; background:linear-gradient(90deg, var(--accent), #61e6ff); transition:width .25s ease; }
+  .mt{ margin-top: 16px; }
+  .mt24{ margin-top: 24px; }
+  .badge{
+    display:inline-flex; align-items:center; gap:6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 999px;
+    border:1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.04);
+  }
+  .grid{
+    display:grid; gap:12px;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+  }
+  @media (max-width:640px){
+    .grid{ grid-template-columns:1fr; }
+  }
+  .pill{ padding:8px 10px; border-radius: 999px; font-size:13px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08); display:inline-block; margin:4px 6px 0 0; }
+  .alloc{ display:flex; height:12px; border-radius:8px; overflow:hidden; border:1px solid rgba(255,255,255,0.12); }
+  .alloc > div{ height:100%; }
+  .alloc .a0{ background:#5aa9ff; }
+  .alloc .a1{ background:#7ad0ff; }
+  .alloc .a2{ background:#9bffb7; color:#0c1b1a; }
+  .alloc .a3{ background:#ffe896; color:#0f0f0f; }
+  .sec h3{ margin:0 0 8px; font-size:18px; }
+  .small{ font-size:13px; color: var(--sub); }
+  .footer { text-align:center; margin-top:16px; color:var(--sub); font-size:12px; }
+  .titleBox{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .copy{ font-size:12px; padding:8px 10px; }
+  .em{ color:#b5c9ff; }
+  .compat{ display:flex; gap:12px; }
+  .compat .box{
+    flex:1; border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:14px; background:rgba(255,255,255,0.03);
+  }
+  .good{ border-color: rgba(155,255,183,.45); box-shadow: inset 0 0 0 1px rgba(155,255,183,.15); }
+  .bad{ border-color: rgba(255,138,161,.35); box-shadow: inset 0 0 0 1px rgba(255,138,161,.12); }
+  .mbtiTag{ font-weight:700; letter-spacing:1px; padding:2px 8px; border-radius:8px; border:1px solid rgba(255,255,255,.15); display:inline-block; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card pad">
+      <div class="titleBox">
+        <div>
+          <h1>부동산/재테크 <span class="em">투자 MBTI</span> 테스트</h1>
+          <div class="sub">20문항으로 나의 투자 성향을 MBTI로 도출하고, 딱 맞는 파트너와 상극 타입도 확인해요.</div>
+        </div>
+        <button id="resetTop" class="btn ghost copy" title="처음으로">처음으로</button>
+      </div>
+
+      <div id="quiz">
+        <p class="q" id="qtext">문항을 불러오는 중…</p>
+        <div class="row">
+          <button id="yes" class="btn">그렇다 👍</button>
+          <button id="no" class="btn">아니다 👎</button>
+        </div>
+        <div class="progress mt">
+          <div id="bar" class="bar"></div>
+        </div>
+        <div class="small mt" id="count">0 / 20</div>
+      </div>
+
+      <div id="result" style="display:none;">
+        <div class="titleBox">
+          <h1>당신의 투자 MBTI는…</h1>
+          <button id="copyBtn" class="btn ghost copy">결과 복사</button>
+        </div>
+
+        <div class="grid mt24">
+          <div class="box card pad">
+            <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;">
+              <div id="r_mbti" class="mbtiTag">INTJ</div>
+              <div id="r_label" style="font-weight:700; font-size:18px;">전략가형 장기투자자</div>
+              <span id="r_risk" class="badge">위험 : 중간</span>
+            </div>
+            <p id="r_desc" class="mt small" style="font-size:15px;"></p>
+
+            <div class="sec mt24">
+              <h3>추천 투자 스타일</h3>
+              <div id="r_style"></div>
+            </div>
+
+            <div class="sec mt24">
+              <h3>이렇게 해보세요</h3>
+              <ul id="r_do" class="small" style="line-height:1.6;"></ul>
+            </div>
+            <div class="sec mt24">
+              <h3>주의할 점</h3>
+              <ul id="r_dont" class="small" style="line-height:1.6;"></ul>
+            </div>
+          </div>
+
+          <div class="box card pad">
+            <div class="sec">
+              <h3>포트폴리오 예시</h3>
+              <div id="allocBar" class="alloc mt"></div>
+              <div id="allocLegend" class="small mt"></div>
+            </div>
+
+            <div class="sec mt24">
+              <h3>나와 잘 맞는 투자 파트너</h3>
+              <div class="compat">
+                <div class="box good">
+                  <div id="bestList"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sec mt24">
+              <h3>상극 주의!</h3>
+              <div class="compat">
+                <div class="box bad">
+                  <div id="worstList"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sec mt24">
+              <button id="retry" class="btn primary" style="width:100%;">다시 테스트하기</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer">© 투자 MBTI – 재미로 보는 성향 테스트이며, 투자 판단의 책임은 본인에게 있습니다.</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// --- 질문 20개 -------------------------------------------------------------
+const questions = [
+  { q: "오래 기다려야 하는 부동산 투자, 괜찮다.", yes: ["J"], no: ["P"] },
+  { q: "리스크가 크더라도 수익률이 높으면 도전한다.", yes: ["E","T"], no: ["I","F"] },
+  { q: "실제 통계와 데이터 분석을 더 신뢰한다.", yes: ["T","S"], no: ["F","N"] },
+  { q: "느낌이 좋으면 과감히 베팅할 수 있다.", yes: ["F","N"], no: ["T","S"] },
+  { q: "공동투자나 팀 플레이가 편하다.", yes: ["E"], no: ["I"] },
+  { q: "새로운 투자 방식/플랫폼에 호기심이 많다.", yes: ["N"], no: ["S"] },
+  { q: "계획을 세우고 그 계획대로 진행하는 편이다.", yes: ["J"], no: ["P"] },
+  { q: "현금흐름이 안정적인 투자처가 좋다.", yes: ["S","J"], no: ["N","P"] },
+  { q: "큰 그림(장기 비전)을 먼저 본다.", yes: ["N"], no: ["S"] },
+  { q: "감정보다 이성으로 투자 판단을 내린다.", yes: ["T"], no: ["F"] },
+  { q: "대규모 개발·호재 지역에 관심이 많다.", yes: ["E","N"], no: ["I","S"] },
+  { q: "주변 의견보다 내 직감을 따른다.", yes: ["P","F"], no: ["J","T"] },
+  { q: "다양한 자산으로 포트폴리오를 나누는 걸 좋아한다.", yes: ["E","P"], no: ["I","J"] },
+  { q: "미래 가치 상승 가능성이 높은 토지를 선호한다.", yes: ["N"], no: ["S"] },
+  { q: "투자 전 목표 수익률과 기간을 명확히 정한다.", yes: ["J","T"], no: ["P","F"] },
+  { q: "위험 분산을 위해 지역과 상품을 넓게 가져간다.", yes: ["T","E"], no: ["F","I"] },
+  { q: "급매·경매 같은 특수물건을 잘 찾아낸다.", yes: ["P","S"], no: ["J","N"] },
+  { q: "레버리지(대출)를 상황에 맞게 적극 활용한다.", yes: ["E","T"], no: ["I","F"] },
+  { q: "세금·수수료까지 꼼꼼히 계산해 의사결정한다.", yes: ["T","J"], no: ["F","P"] },
+  { q: "트렌디한 지역의 상권/상가 투자에 끌린다.", yes: ["E","P","N"], no: ["I","J","S"] },
+];
+
+// --- 점수 -----------------------------------------
+const traits = ["E","I","S","N","T","F","J","P"];
+let scores = Object.fromEntries(traits.map(t=>[t,0]));
+let step = 0;
+
+// --- 결과 데이터 (16종) -----------------------------------------
+const DB = {
+  INTJ: {
+    label: "전략가형 장기투자자",
+    risk: "중간",
+    desc: "논리와 데이터로 장기 복리를 설계하는 타입. 규칙 기반으로 리밸런싱하며, 감정이 개입될 틈을 줄입니다.",
+    style: ["지수/팩터 ETF", "개발호재 장기 보유", "리츠 · 인프라"],
+    do: ["투자 규칙 문서화", "분기별 리밸런싱", "세금·수수료 체크리스트"],
+    dont: ["과도한 마켓타이밍", "디테일 과몰입으로 실행 지연"],
+    alloc: [
+      { name: "글로벌 주식 ETF", pct: 50 },
+      { name: "국채/현금", pct: 25 },
+      { name: "리츠/인프라", pct: 15 },
+      { name: "테마/퀄리티", pct: 10 },
+    ]
+  },
+  INTP: {
+    label: "리서처형 실험가",
+    risk: "중간",
+    desc: "가설을 세우고 소액으로 실험한 뒤 확신이 들면 확장. 기록과 회고로 성장합니다.",
+    style: ["테마·팩터 소액 실험", "현금 비중 유지"],
+    do: ["실험 로그 작성", "손절·익절 규칙화"],
+    dont: ["검증 없는 큰 베팅"],
+    alloc: [
+      { name: "글로벌 주식 ETF", pct: 45 },
+      { name: "현금/국채", pct: 30 },
+      { name: "테마/팩터", pct: 15 },
+      { name: "리츠/금", pct: 10 },
+    ]
+  },
+  ENTJ: {
+    label: "오너형 공격 투자자",
+    risk: "높음",
+    desc: "명확한 목표수익률로 자원을 배분하고 성과를 추적. 성장 섹터 선호.",
+    style: ["성장주/섹터 로테이션", "해외 ETF", "상권 선점"],
+    do: ["KPI 설정", "월간 리포트"],
+    dont: ["과도한 레버리지"],
+    alloc: [
+      { name: "성장 섹터", pct: 60 },
+      { name: "배당/퀄리티", pct: 15 },
+      { name: "대체(리츠/원자재)", pct: 10 },
+      { name: "국채/현금", pct: 15 },
+    ]
+  },
+  ENTP: {
+    label: "아이디어 헌터",
+    risk: "중간",
+    desc: "트렌드를 빠르게 포착하고 분산 실험. 실패에서 학습을 잘합니다.",
+    style: ["신산업 테마", "IPO 관찰", "소액 크립토"],
+    do: ["손익 주간 리뷰", "실험 포트폴리오 분리"],
+    dont: ["한 종목 과도 집중"],
+    alloc: [
+      { name: "글로벌 ETF", pct: 40 },
+      { name: "테마/신산업", pct: 25 },
+      { name: "리츠/인프라", pct: 15 },
+      { name: "국채/현금", pct: 20 },
+    ]
+  },
+  INFJ: {
+    label: "목적지향 안전추구자",
+    risk: "낮음",
+    desc: "가치·의미 있는 기업/자산을 선호하고 하방 보호를 중시.",
+    style: ["ESG·배당", "목표기반 적립식"],
+    do: ["자동이체", "자산배분 유지"],
+    dont: ["친분/감정으로 투자"],
+    alloc: [
+      { name: "배당/가치 ETF", pct: 40 },
+      { name: "국채/현금", pct: 35 },
+      { name: "리츠", pct: 15 },
+      { name: "글로벌 주식", pct: 10 },
+    ]
+  },
+  INFP: {
+    label: "감성형 장기 적립러",
+    risk: "낮음",
+    desc: "불안정한 시기일수록 자동화로 꾸준히. 흔들림을 줄이는 시스템을 사랑합니다.",
+    style: ["적립식 인덱스", "배당 재투자"],
+    do: ["자동 적립", "감정 분리 규칙"],
+    dont: ["뉴스에 흔들리는 매수/매도"],
+    alloc: [
+      { name: "글로벌 인덱스", pct: 50 },
+      { name: "국채/현금", pct: 30 },
+      { name: "배당/리츠", pct: 15 },
+      { name: "금", pct: 5 },
+    ]
+  },
+  ENFJ: {
+    label: "코치형 포트폴리오 매니저",
+    risk: "중간",
+    desc: "사람과 네트워크를 활용해 정보를 모으고, 포트폴리오 균형을 잘 잡습니다.",
+    style: ["ESG/배당 + 성장 적절 믹스", "리츠·인프라"],
+    do: ["정기 포트폴리오 점검", "커뮤니티 리서치"],
+    dont: ["과한 낙관주의"],
+    alloc: [
+      { name: "글로벌 주식", pct: 45 },
+      { name: "배당/리츠", pct: 25 },
+      { name: "국채/현금", pct: 20 },
+      { name: "테마", pct: 10 },
+    ]
+  },
+  ENFP: {
+    label: "트렌드 메이커",
+    risk: "중간",
+    desc: "흥미와 호기심으로 새로운 기회를 탐색. 분산과 손절 규칙이 안전벨트가 됩니다.",
+    style: ["신흥 상권", "소액 실험", "게스트하우스·공유오피스 관심"],
+    do: ["리스크 예산 설정", "손절 알람"],
+    dont: ["과다 분산으로 집중력 상실"],
+    alloc: [
+      { name: "글로벌 ETF", pct: 40 },
+      { name: "테마/신산업", pct: 25 },
+      { name: "국채/현금", pct: 20 },
+      { name: "리츠", pct: 15 },
+    ]
+  },
+  ISTJ: {
+    label: "원칙주의 수익관리자",
+    risk: "낮음",
+    desc: "규칙과 체크리스트로 손실을 예방. 임대수익·안정성 선호.",
+    style: ["오피스텔·원룸 임대", "리츠", "국채"],
+    do: ["공실·세금 관리표", "보험/대출 조건 점검"],
+    dont: ["기회 놓칠까봐 계획 무시"],
+    alloc: [
+      { name: "리츠/배당", pct: 40 },
+      { name: "국채/현금", pct: 35 },
+      { name: "글로벌 주식", pct: 15 },
+      { name: "테마", pct: 10 },
+    ]
+  },
+  ISFJ: {
+    label: "착실한 현금흐름 수호자",
+    risk: "낮음",
+    desc: "현금 흐름 관리 능력이 뛰어나며 공실·리스크를 싫어합니다.",
+    style: ["소형주택 임대", "배당/리츠"],
+    do: ["장기 유지보수 계획", "공실 리스크 대비"],
+    dont: ["지나친 보수성"],
+    alloc: [
+      { name: "배당/리츠", pct: 45 },
+      { name: "국채/현금", pct: 35 },
+      { name: "글로벌 주식", pct: 10 },
+      { name: "금", pct: 10 },
+    ]
+  },
+  ESTJ: {
+    label: "실무형 운영자",
+    risk: "중간",
+    desc: "운영·관리 능력으로 임대사업을 체계화. 숫자와 규정에 강함.",
+    style: ["상가 운영", "임대사업", "배당"],
+    do: ["월간 손익표", "임대차·세무 체크"],
+    dont: ["변화에 늦은 대응"],
+    alloc: [
+      { name: "배당/리츠", pct: 40 },
+      { name: "글로벌 주식", pct: 30 },
+      { name: "국채/현금", pct: 20 },
+      { name: "테마", pct: 10 },
+    ]
+  },
+  ESFJ: {
+    label: "커뮤니티 빌더",
+    risk: "중간",
+    desc: "사람이 모이는 곳을 잘嗅(후) 찾아내는 감각. 게스트하우스·공유공간 등에 적합.",
+    style: ["상권 기반 임대", "숙박·공유공간", "배당"],
+    do: ["리뷰/입소문 관리", "운영 매뉴얼화"],
+    dont: ["지인 위주 의사결정"],
+    alloc: [
+      { name: "리츠/배당", pct: 35 },
+      { name: "글로벌 주식", pct: 35 },
+      { name: "국채/현금", pct: 20 },
+      { name: "테마", pct: 10 },
+    ]
+  },
+  ISTP: {
+    label: "기회 포착형 스나이퍼",
+    risk: "중간",
+    desc: "상황 판단과 실행이 빠름. 경매/급매 등 비효율 구간에서 수익을 뽑아냅니다.",
+    style: ["경매·공매", "급매 스캔", "리모델링"],
+    do: ["체크리스트 드릴", "현장 발품"],
+    dont: ["과도한 단기 매매"],
+    alloc: [
+      { name: "글로벌 주식", pct: 35 },
+      { name: "현금/국채", pct: 25 },
+      { name: "경매·특수", pct: 25 },
+      { name: "리츠", pct: 15 },
+    ]
+  },
+  ISFP: {
+    label: "감각적 가치 수집가",
+    risk: "낮음",
+    desc: "살기 좋은 집·감성 있는 상가처럼 '좋은 공간'을 찾아내는 감식안 보유.",
+    style: ["소형 아파트", "리모델링 가치상승"],
+    do: ["현장 체험·입주자 인터뷰", "과한 감정배제"],
+    dont: ["감성 과잉 매수"],
+    alloc: [
+      { name: "글로벌 ETF", pct: 35 },
+      { name: "배당/리츠", pct: 30 },
+      { name: "국채/현금", pct: 25 },
+      { name: "금", pct: 10 },
+    ]
+  },
+  ESTP: {
+    label: "실행력 갑 플리퍼",
+    risk: "높음",
+    desc: "기회가 보이면 바로 들어가고, 차익 실현도 과감. 정보 탐색과 네고에 강함.",
+    style: ["플립/단기매매", "상권 이슈 플레이"],
+    do: ["손절도 계획", "현금흐름 관리"],
+    dont: ["과열 구간 추격매수"],
+    alloc: [
+      { name: "성장/테마", pct: 45 },
+      { name: "글로벌 ETF", pct: 25 },
+      { name: "현금/국채", pct: 20 },
+      { name: "리츠/원자재", pct: 10 },
+    ]
+  },
+  ESFP: {
+    label: "라이프스타일 투자자",
+    risk: "중간",
+    desc: "사람이 몰리는 핫플·체험형 공간을 잘 찾아내며, 즐거운 투자 경험을 중시.",
+    style: ["리테일/상업", "숙박/체험형", "배당"],
+    do: ["현장 체류 조사", "운영 파트너십"],
+    dont: ["감정소비성 투자"],
+    alloc: [
+      { name: "글로벌 주식", pct: 35 },
+      { name: "리츠/배당", pct: 30 },
+      { name: "국채/현금", pct: 20 },
+      { name: "테마", pct: 15 },
+    ]
+  },
+};
+
+// --- 궁합 매핑 (베스트/워스트) ------------------------------------
+// 컨셉: 약점 보완(보완적 축)과 협업 시너지가 큰 조합을 '베스트', 의사결정 스타일이 완전 반대이면서
+// 리스크 감내도/속도가 충돌하는 조합을 '워스트'로 간단 매핑
+const compat = {
+  INTJ: { best: ["ENTP","ESTJ"], worst: ["ESFP","ENFP"] },
+  INTP: { best: ["ENTJ","ESTJ"], worst: ["ESFP","ENFJ"] },
+  ENTJ: { best: ["INTP","ISTJ"], worst: ["ISFP","INFP"] },
+  ENTP: { best: ["INTJ","ISFJ"], worst: ["ISFP","INFJ"] },
+  INFJ: { best: ["ENFP","ISTJ"], worst: ["ESTP","ENTP"] },
+  INFP: { best: ["ENFJ","ESTJ"], worst: ["ESTP","ENTJ"] },
+  ENFJ: { best: ["INFP","ISTP"], worst: ["ISTJ","INTP"] },
+  ENFP: { best: ["INFJ","ISFJ"], worst: ["ISTJ","INTJ"] },
+  ISTJ: { best: ["ENFP","ENTJ"], worst: ["ENFJ","ESFP"] },
+  ISFJ: { best: ["ENTP","ENFP"], worst: ["ESTP","ENTJ"] },
+  ESTJ: { best: ["INTP","INFP"], worst: ["ISFP","INFJ"] },
+  ESFJ: { best: ["ISTP","INTP"], worst: ["INTJ","ISTJ"] },
+  ISTP: { best: ["ENFJ","ESFJ"], worst: ["ENFP","INFP"] },
+  ISFP: { best: ["ENTJ","ESTJ"], worst: ["INTJ","ENTP"] },
+  ESTP: { best: ["INFJ","ISFJ"], worst: ["INFP","ISFP"] },
+  ESFP: { best: ["INTJ","ISTJ"], worst: ["INTP","ISTP"] },
+};
+
+// --- DOM 참조 -------------------------------------------------------
+const elQ = document.getElementById('qtext');
+const elYes = document.getElementById('yes');
+const elNo = document.getElementById('no');
+const elBar = document.getElementById('bar');
+const elCount = document.getElementById('count');
+const elQuiz = document.getElementById('quiz');
+const elResult = document.getElementById('result');
+const elResetTop = document.getElementById('resetTop');
+
+// 결과 DOM
+const rMbti = document.getElementById('r_mbti');
+const rLabel = document.getElementById('r_label');
+const rRisk = document.getElementById('r_risk');
+const rDesc = document.getElementById('r_desc');
+const rStyle = document.getElementById('r_style');
+const rDo = document.getElementById('r_do');
+const rDont = document.getElementById('r_dont');
+const allocBar = document.getElementById('allocBar');
+const allocLegend = document.getElementById('allocLegend');
+const bestList = document.getElementById('bestList');
+const worstList = document.getElementById('worstList');
+const retryBtn = document.getElementById('retry');
+const copyBtn = document.getElementById('copyBtn');
+
+function updateQuestion(){
+  if(step < questions.length){
+    elQ.textContent = questions[step].q;
+    elCount.textContent = (step+1) + " / " + questions.length;
+    elBar.style.width = ((step)/questions.length)*100 + "%";
+  }
+}
+
+function addScores(arr){
+  arr.forEach(t => { scores[t] = (scores[t]||0) + 1; });
+}
+
+function pickMBTI(sc){
+  const EorI = (sc["E"] >= sc["I"]) ? "E":"I";
+  const SorN = (sc["S"] >= sc["N"]) ? "S":"N";
+  const TorF = (sc["T"] >= sc["F"]) ? "T":"F";
+  const JorP = (sc["J"] >= sc["P"]) ? "J":"P";
+  return EorI + SorN + TorF + JorP;
+}
+
+function showResult(mbti){
+  const data = DB[mbti] || {
+    label:"결과 준비중", risk:"중간",
+    desc:"아직 설명이 부족해요. 곧 업데이트됩니다.",
+    style:[], do:[], dont:[], alloc:[]
+  };
+
+  rMbti.textContent = mbti;
+  rLabel.textContent = data.label;
+  rRisk.textContent = "위험 : " + data.risk;
+  rDesc.textContent = data.desc;
+
+  // 스타일 pills
+  rStyle.innerHTML = data.style.map(s=>`<span class="pill">${s}</span>`).join("");
+
+  // do/don't
+  rDo.innerHTML = data.do.map(x=>`<li>• ${x}</li>`).join("");
+  rDont.innerHTML = data.dont.map(x=>`<li>• ${x}</li>`).join("");
+
+  // allocation
+  allocBar.innerHTML = data.alloc.map((a,i)=>`<div class="a${i%4}" style="width:${a.pct}%;" title="${a.name} ${a.pct}%"></div>`).join("");
+  allocLegend.innerHTML = data.alloc.map((a,i)=>`<div class="pill">${a.name} ${a.pct}%</div>`).join("");
+
+  // 궁합
+  const c = compat[mbti] || {best:[], worst:[]};
+  bestList.innerHTML = c.best.map(x=>`<div class="mbtiTag" style="margin-right:6px;">${x}</div>`).join("")
+    + `<div class="small mt">• 강점 보완, 의사결정 밸런스가 좋아요.</div>`;
+  worstList.innerHTML = c.worst.map(x=>`<div class="mbtiTag" style="margin-right:6px;">${x}</div>`).join("")
+    + `<div class="small mt">• 리스크 감내도/속도 충돌 가능. 역할 분리·룰 합의가 필요해요.</div>`;
+
+  // 뷰 전환
+  elQuiz.style.display = "none";
+  elResult.style.display = "block";
+
+  // 진행바 100%
+  elBar.style.width = "100%";
+  elCount.textContent = questions.length + " / " + questions.length;
+
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+function resetAll(){
+  scores = Object.fromEntries(traits.map(t=>[t,0]));
+  step = 0;
+  elQuiz.style.display = "block";
+  elResult.style.display = "none";
+  updateQuestion();
+}
+
+elYes.addEventListener('click', ()=>{
+  addScores(questions[step].yes);
+  step++;
+  if(step>=questions.length){
+    const mbti = pickMBTI(scores);
+    showResult(mbti);
+  }else{
+    updateQuestion();
+  }
+});
+
+elNo.addEventListener('click', ()=>{
+  addScores(questions[step].no);
+  step++;
+  if(step>=questions.length){
+    const mbti = pickMBTI(scores);
+    showResult(mbti);
+  }else{
+    updateQuestion();
+  }
+});
+
+retryBtn.addEventListener('click', resetAll);
+elResetTop.addEventListener('click', resetAll);
+
+copyBtn.addEventListener('click', async ()=>{
+  const mbti = rMbti.textContent;
+  const label = rLabel.textContent;
+  const shareText = `투자 MBTI 결과: ${mbti} – ${label}\\n테스트 해보기 👉 (이 파일을 열어 직접 테스트!)`;
+  try{
+    await navigator.clipboard.writeText(shareText);
+    copyBtn.textContent = "복사 완료!";
+    setTimeout(()=>copyBtn.textContent="결과 복사", 1400);
+  }catch(e){
+    alert("복사 실패! 수동으로 복사해주세요.");
+  }
+});
+
+// 초기 렌더
+updateQuestion();
+</script>
+</body>
+</html>
